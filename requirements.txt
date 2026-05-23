@@ -1,0 +1,44 @@
+﻿# Unified TCM Massage System (unified_tcm_massage_system + human_meridian_3d_ai)
+# Python 3.10 recommended
+#
+# Install in a fresh venv (order matters — numeric stack first):
+#   python -m venv .venv
+#   .venv\Scripts\activate          # Windows
+#   pip install -U pip
+#   pip install -r requirements.txt
+#
+# Notes:
+# - numpy MUST stay on 1.26.x; scipy/open3d/trimesh wheels break on numpy 2.x (Py3.10).
+# - Run server with:  .venv\Scripts\python run_unified_server.py
+#   (workspace root contains loose numpy 2.x folders that shadow the venv otherwise)
+
+# ---------------------------------------------------------------------------
+# Numeric foundation (install before 3D / vision wheels)
+# ---------------------------------------------------------------------------
+numpy==1.26.4
+scipy==1.11.4
+
+# ---------------------------------------------------------------------------
+# HTTP API — unified service & meridian_api
+# ---------------------------------------------------------------------------
+fastapi==0.128.5
+uvicorn[standard]==0.38.0
+pydantic==2.12.5
+requests==2.31.0
+
+# ---------------------------------------------------------------------------
+# Vision / pose — image_processor, meridian routes with image upload
+# ---------------------------------------------------------------------------
+opencv-python==4.10.0.84
+mediapipe==0.10.14
+
+# ---------------------------------------------------------------------------
+# 3D meridian modeling — model_3d_generator, meridian_annotator, multi_view
+# ---------------------------------------------------------------------------
+open3d==0.19.0
+trimesh==4.12.2
+
+# ---------------------------------------------------------------------------
+# Optional — RoboticMassageController extras (safe to skip)
+# ---------------------------------------------------------------------------
+# redis>=5.0.0

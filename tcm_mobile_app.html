@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>中医诊断按摩 - 移动端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background: white;
+            padding: 10px;
+            gap: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .tab-btn .icon {
+            font-size: 1.5em;
+        }
+
+        /* Content Sections */
+        .content {
+            padding: 15px;
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Symptoms Section */
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .symptom-chip {
+            padding: 12px 8px;
+            background: #f0f4ff;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .symptom-chip:active {
+            transform: scale(0.95);
+        }
+
+        .symptom-chip.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .symptom-chip .emoji {
+            font-size: 1.5em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* AI Chat Section */
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            max-width: 85%;
+        }
+
+        .message.user {
+            margin-left: auto;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px 15px 0 15px;
+        }
+
+        .message.ai {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 15px 15px 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .message-time {
+            font-size: 0.7em;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-send {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hardware Section */
+        .device-list {
+            margin-bottom: 15px;
+        }
+
+        .device-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .device-item:active {
+            transform: scale(0.98);
+        }
+
+        .device-item.connected {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+        }
+
+        .device-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .device-info {
+            flex: 1;
+        }
+
+        .device-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .device-status {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .device-status.online {
+            color: #4caf50;
+        }
+
+        /* Massage Control */
+        .massage-control {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .pressure-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            margin: 20px 0;
+        }
+
+        .pressure-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+        }
+
+        .pressure-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:active {
+            transform: scale(0.9);
+        }
+
+        .control-btn.start {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+        }
+
+        .control-btn.pause {
+            background: #ff9800;
+            color: white;
+        }
+
+        .control-btn.stop {
+            background: #f44336;
+            color: white;
+        }
+
+        /* Multimodal Section */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-tab.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .mode-tab .icon {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .upload-area:active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-area .icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Result Display */
+        .result-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .result-constitution {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-confidence {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .result-bar {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .result-bar-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 1s ease-out;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .recommendation-item {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .recommendation-item .icon {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .recommendation-item .label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-action {
+            flex: 1;
+            padding: 12px;
+            background: #f0f4ff;
+            border: none;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-action:active {
+            transform: scale(0.95);
+        }
+
+        .quick-action .icon {
+            font-size: 1.5em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .quick-action span {
+            font-size: 0.85em;
+            color: #667eea;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .status-dot.online {
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🧘 中医诊断按摩</h1>
+            <p>AI智能 · 多模态诊断 · 硬件互联</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('diagnosis')">
+                <span class="icon">🔍</span>
+                <span>诊断</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('ai')">
+                <span class="icon">🤖</span>
+                <span>AI助手</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('massager')">
+                <span class="icon">💆</span>
+                <span>按摩器</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('multimodal')">
+                <span class="icon">🩺</span>
+                <span>多模态</span>
+            </button>
+        </div>
+
+        <!-- Diagnosis Tab -->
+        <div id="diagnosis" class="content active">
+            <div class="card">
+                <div class="card-title">
+                    <span>🏥</span> 症状选择
+                </div>
+
+                <div class="symptom-grid">
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '怕冷')">
+                        <span class="emoji">❄️</span>
+                        怕冷
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '怕热')">
+                        <span class="emoji">🔥</span>
+                        怕热
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '乏力')">
+                        <span class="emoji">😴</span>
+                        乏力
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '失眠')">
+                        <span class="emoji">🌙</span>
+                        失眠
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '便秘')">
+                        <span class="emoji">💩</span>
+                        便秘
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '肥胖')">
+                        <span class="emoji">⚖️</span>
+                        肥胖
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '情绪低落')">
+                        <span class="emoji">😔</span>
+                        情绪低落
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '口苦')">
+                        <span class="emoji">🍵</span>
+                        口苦
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '痰多')">
+                        <span class="emoji">🤧</span>
+                        痰多
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '手脚冰凉')">
+                        <span class="emoji">🧊</span>
+                        手脚冰凉
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '皮肤干燥')">
+                        <span class="emoji">🌵</span>
+                        皮肤干燥
+                    </div>
+                    <div class="symptom-chip" onclick="toggleSymptom(this, '痛经')">
+                        <span class="emoji">🩸</span>
+                        痛经
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="diagnoseBtn" onclick="performDiagnosis()">
+                    🔮 开始智能诊断
+                </button>
+            </div>
+
+            <div id="diagnosisResult" style="display: none;">
+                <div class="result-card">
+                    <div class="result-constitution" id="resultConstitution">阳虚质</div>
+                    <div class="result-confidence" id="resultConfidence">置信度: 85%</div>
+                    <div class="result-bar">
+                        <div class="result-bar-fill" id="resultBar" style="width: 85%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>📋</span> 个性化建议
+                    </div>
+                    <div class="recommendation-grid">
+                        <div class="recommendation-item">
+                            <div class="icon">💆</div>
+                            <div class="label" id="recMassage">补法、温灸</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="icon">🥗</div>
+                            <div class="label" id="recDietary">羊肉、生姜</div>
+                        </div>
+                        <div class="recommendation-item">
+                            <div class="icon">🏃</div>
+                            <div class="label" id="recLifestyle">保暖、多晒太阳</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Tab -->
+        <div id="ai" class="content">
+            <div class="card">
+                <div class="card-title">
+                    <span>🤖</span> AI健康助手
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            您好！我是您的AI健康助手 😊
+                            <div class="message-time">刚刚</div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" 
+                               placeholder="输入您的问题..." 
+                               onkeypress="handleChatKeypress(event)">
+                        <button class="chat-send" onclick="sendMessage()">
+                            ➤
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="quick-action" onclick="askQuestion('怕冷怎么办')">
+                        <span class="icon">❄️</span>
+                        <span>怕冷</span>
+                    </button>
+                    <button class="quick-action" onclick="askQuestion('失眠如何调理')">
+                        <span class="icon">🌙</span>
+                        <span>失眠</span>
+                    </button>
+                    <button class="quick-action" onclick="askQuestion('饮食建议')">
+                        <span class="icon">🥗</span>
+                        <span>饮食</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Massager Tab -->
+        <div id="massager" class="content">
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot" id="deviceStatus"></div>
+                    <span id="deviceStatusText">未连接</span>
+                </div>
+                <div class="status-item">
+                    <span>🧘</span>
+                    <span id="sessionStatus">无活动</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>📡</span> 可用设备
+                </div>
+
+                <div class="device-list" id="deviceList">
+                    <div class="device-item" onclick="connectDevice('MASSAGER_001')">
+                        <div class="device-icon">🪑</div>
+                        <div class="device-info">
+                            <div class="device-name">智能按摩椅 Pro</div>
+                            <div class="device-status">点击连接</div>
+                        </div>
+                    </div>
+                    <div class="device-item" onclick="connectDevice('MASSAGER_002')">
+                        <div class="device-icon">🔌</div>
+                        <div class="device-info">
+                            <div class="device-name">便携式按摩仪 Mini</div>
+                            <div class="device-status">点击连接</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="massageControl" style="display: none;">
+                <div class="card-title">
+                    <span>💆</span> 按摩控制
+                </div>
+
+                <div class="massage-control">
+                    <p>按摩压力</p>
+                    <div class="pressure-value" id="pressureValue">50%</div>
+                    <input type="range" class="pressure-slider" 
+                           id="pressureSlider" min="0" max="100" value="50"
+                           oninput="updatePressure(this.value)">
+
+                    <div class="control-buttons">
+                        <button class="control-btn start" onclick="startMassage()">
+                            ▶
+                        </button>
+                        <button class="control-btn pause" onclick="pauseMassage()">
+                            ⏸
+                        </button>
+                        <button class="control-btn stop" onclick="stopMassage()">
+                            ⏹
+                        </button>
+                    </div>
+
+                    <div id="massageProgress" style="margin-top: 20px; display: none;">
+                        <p style="color: #666; margin-bottom: 10px;">
+                            按摩进度: <span id="progressText">0/5</span>
+                        </p>
+                        <div class="result-bar">
+                            <div class="result-bar-fill" id="progressBar" style="width: 0%; background: #4caf50;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multimodal Tab -->
+        <div id="multimodal" class="content">
+            <div class="mode-tabs">
+                <div class="mode-tab active" onclick="selectMode('symptom')">
+                    <span class="icon">📝</span>
+                    症状
+                </div>
+                <div class="mode-tab" onclick="selectMode('tongue')">
+                    <span class="icon">👅</span>
+                    舌诊
+                </div>
+                <div class="mode-tab" onclick="selectMode('face')">
+                    <span class="icon">😊</span>
+                    面诊
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>🩺</span> 多模态综合诊断
+                </div>
+
+                <div id="symptomInput">
+                    <p style="color: #666; margin-bottom: 15px;">
+                        请选择您的症状（可选多项）
+                    </p>
+                    <div class="symptom-grid" id="mmSymptomGrid">
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '怕冷')">
+                            <span class="emoji">❄️</span>
+                            怕冷
+                        </div>
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '乏力')">
+                            <span class="emoji">😴</span>
+                            乏力
+                        </div>
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '失眠')">
+                            <span class="emoji">🌙</span>
+                            失眠
+                        </div>
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '手脚冰凉')">
+                            <span class="emoji">🧊</span>
+                            手脚冰凉
+                        </div>
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '烦躁')">
+                            <span class="emoji">😤</span>
+                            烦躁
+                        </div>
+                        <div class="symptom-chip" onclick="toggleSymptom(this, '腹胀')">
+                            <span class="emoji">🎈</span>
+                            腹胀
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tongueInput" style="display: none;">
+                    <div class="upload-area" onclick="uploadTongueImage()">
+                        <div class="icon">👅</div>
+                        <p>点击上传舌诊图片</p>
+                        <p style="font-size: 0.8em; color: #999;">支持 JPG、PNG 格式</p>
+                    </div>
+                    <div id="tonguePreview" style="display: none; text-align: center;">
+                        <img id="tongueImage" style="max-width: 100%; border-radius: 10px; margin-bottom: 10px;">
+                        <p id="tongueResult" style="color: #667eea;"></p>
+                    </div>
+                </div>
+
+                <div id="faceInput" style="display: none;">
+                    <div class="upload-area" onclick="uploadFaceImage()">
+                        <div class="icon">😊</div>
+                        <p>点击上传面诊图片</p>
+                        <p style="font-size: 0.8em; color: #999;">请确保光线充足，面部清晰</p>
+                    </div>
+                    <div id="facePreview" style="display: none; text-align: center;">
+                        <img id="faceImage" style="max-width: 100%; border-radius: 10px; margin-bottom: 10px;">
+                        <p id="faceResult" style="color: #667eea;"></p>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="mmDiagnoseBtn" onclick="performMultimodalDiagnosis()" style="margin-top: 15px;">
+                    🩺 开始综合诊断
+                </button>
+            </div>
+
+            <div id="mmResult" style="display: none;">
+                <div class="result-card">
+                    <div style="font-size: 0.9em; opacity: 0.8; margin-bottom: 5px;">
+                        多模态综合诊断结果
+                    </div>
+                    <div class="result-constitution" id="mmConstitution">阳虚质</div>
+                    <div class="result-confidence" id="mmConfidence">综合置信度: 92%</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>📊</span> 诊断详情
+                    </div>
+                    <div id="diagnosisDetails" style="color: #666; line-height: 1.8;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // Global State
+        let selectedSymptoms = [];
+        let currentTab = 'diagnosis';
+        let deviceConnected = false;
+        let massageRunning = false;
+        let currentMode = 'symptom';
+        let conversationHistory = [];
+
+        // Tab Switching
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById(tab).classList.add('active');
+        }
+
+        // Symptom Selection
+        function toggleSymptom(element, symptom) {
+            element.classList.toggle('selected');
+            
+            if (selectedSymptoms.includes(symptom)) {
+                selectedSymptoms = selectedSymptoms.filter(s => s !== symptom);
+            } else {
+                selectedSymptoms.push(symptom);
+            }
+        }
+
+        // Diagnosis
+        function performDiagnosis() {
+            if (selectedSymptoms.length === 0) {
+                showToast('请至少选择一个症状');
+                return;
+            }
+
+            const btn = document.getElementById('diagnoseBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="width: 20px; height: 20px; border-width: 2px; margin: auto;"></div>';
+
+            // Simulate diagnosis
+            setTimeout(() => {
+                const result = simulateDiagnosis(selectedSymptoms);
+                displayDiagnosisResult(result);
+                
+                btn.disabled = false;
+                btn.innerHTML = '🔮 开始智能诊断';
+            }, 1500);
+        }
+
+        function simulateDiagnosis(symptoms) {
+            const constitutionScores = {
+                '平和质': 0.1,
+                '阳虚质': 0,
+                '阴虚质': 0,
+                '痰湿质': 0,
+                '湿热质': 0,
+                '气虚质': 0,
+                '血瘀质': 0,
+                '气郁质': 0
+            };
+
+            const symptomMap = {
+                '怕冷': '阳虚质', '怕热': '阴虚质', '乏力': '气虚质',
+                '肥胖': '痰湿质', '失眠': '阴虚质', '便秘': '阴虚质',
+                '情绪低落': '气郁质', '口苦': '湿热质', '痰多': '痰湿质',
+                '手脚冰凉': '阳虚质', '皮肤干燥': '阴虚质', '痛经': '血瘀质',
+                '烦躁': '阴虚质', '腹胀': '气郁质'
+            };
+
+            symptoms.forEach(symptom => {
+                if (symptomMap[symptom]) {
+                    constitutionScores[symptomMap[symptom]] += 0.3;
+                }
+            });
+
+            const maxScore = Math.max(...Object.values(constitutionScores));
+            Object.keys(constitutionScores).forEach(key => {
+                constitutionScores[key] = constitutionScores[key] / maxScore;
+            });
+
+            let primaryConstitution = '平和质';
+            let maxProb = 0.2;
+            Object.entries(constitutionScores).forEach(([constitution, score]) => {
+                if (score > maxProb) {
+                    maxProb = score;
+                    primaryConstitution = constitution;
+                }
+            });
+
+            const recommendations = {
+                '平和质': { massage: '揉按、推拿', dietary: '五谷杂粮', lifestyle: '规律作息' },
+                '阳虚质': { massage: '补法、温灸', dietary: '羊肉、生姜', lifestyle: '保暖、多晒太阳' },
+                '阴虚质': { massage: '轻摩、滋阴', dietary: '银耳、百合', lifestyle: '保证睡眠' },
+                '痰湿质': { massage: '泄法、化痰', dietary: '冬瓜、薏米', lifestyle: '饮食清淡' },
+                '湿热质': { massage: '泄法、清热', dietary: '苦瓜、绿豆', lifestyle: '保持清洁' },
+                '气虚质': { massage: '补法、益气', dietary: '黄芪、党参', lifestyle: '避免劳累' },
+                '血瘀质': { massage: '泄法、活血', dietary: '山楂、黑木耳', lifestyle: '心情舒畅' },
+                '气郁质': { massage: '疏肝理气', dietary: '玫瑰花、橘皮', lifestyle: '多社交' }
+            };
+
+            return {
+                constitution: primaryConstitution,
+                confidence: Math.min(0.95, 0.5 + maxProb * 0.5),
+                recommendations: recommendations[primaryConstitution] || recommendations['平和质']
+            };
+        }
+
+        function displayDiagnosisResult(result) {
+            document.getElementById('diagnosisResult').style.display = 'block';
+            document.getElementById('resultConstitution').textContent = result.constitution;
+            document.getElementById('resultConfidence').textContent = `置信度: ${(result.confidence * 100).toFixed(0)}%`;
+            document.getElementById('resultBar').style.width = `${result.confidence * 100}%`;
+            document.getElementById('recMassage').textContent = result.recommendations.massage;
+            document.getElementById('recDietary').textContent = result.recommendations.dietary;
+            document.getElementById('recLifestyle').textContent = result.recommendations.lifestyle;
+            
+            showToast(`诊断完成：${result.constitution}`);
+        }
+
+        // AI Chat
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 500);
+        }
+
+        function addChatMessage(content, type) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            messageDiv.innerHTML = `${content}<div class="message-time">${time}</div>`;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateAIResponse(question) {
+            const q = question.toLowerCase();
+            
+            if (q.includes('怕冷')) {
+                return '怕冷通常与阳虚体质有关。建议多吃温热性食物如羊肉、生姜、桂圆，避免生冷饮食。可以进行温灸按摩，重点按摩背部督脉和肾经穴位。';
+            } else if (q.includes('失眠')) {
+                return '失眠多与阴虚或气郁体质相关。建议睡前避免刺激性饮料，保持规律作息。可以按摩安神穴位如神门、百会等。';
+            } else if (q.includes('饮食')) {
+                return '饮食调理应根据体质选择。阳虚质宜温补（羊肉、生姜），阴虚质宜滋阴（银耳、百合），痰湿质宜化痰（冬瓜、薏米）。请问您是什么体质呢？';
+            } else if (q.includes('按摩')) {
+                return '按摩可以疏通经络、调和气血。不同体质按摩手法不同：阳虚质宜温灸补法，阴虚质宜轻柔按摩，痰湿质宜泄法推拿。请问您有什么具体症状吗？';
+            } else {
+                return '我理解您的问题。中医强调个体化调理，建议您先进行体质诊断，我可以给您更精准的养生建议哦~';
+            }
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        // Hardware Control
+        function connectDevice(deviceId) {
+            const items = document.querySelectorAll('.device-item');
+            items.forEach(item => item.classList.remove('connected'));
+            event.currentTarget.classList.add('connected');
+            
+            document.getElementById('deviceStatus').classList.add('online');
+            document.getElementById('deviceStatusText').textContent = '已连接';
+            document.getElementById('massageControl').style.display = 'block';
+            
+            deviceConnected = true;
+            showToast('设备连接成功');
+        }
+
+        function updatePressure(value) {
+            document.getElementById('pressureValue').textContent = `${value}%`;
+        }
+
+        function startMassage() {
+            if (!deviceConnected) {
+                showToast('请先连接设备');
+                return;
+            }
+
+            massageRunning = true;
+            document.getElementById('sessionStatus').textContent = '按摩中';
+            document.getElementById('massageProgress').style.display = 'block';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                if (!massageRunning) {
+                    clearInterval(interval);
+                    return;
+                }
+
+                progress += 20;
+                document.getElementById('progressText').textContent = `${progress}/100`;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    massageRunning = false;
+                    document.getElementById('sessionStatus').textContent = '已完成';
+                    showToast('按摩完成！');
+                }
+            }, 1000);
+        }
+
+        function pauseMassage() {
+            massageRunning = false;
+            document.getElementById('sessionStatus').textContent = '已暂停';
+            showToast('按摩已暂停');
+        }
+
+        function stopMassage() {
+            massageRunning = false;
+            document.getElementById('sessionStatus').textContent = '已停止';
+            document.getElementById('progressText').textContent = '0/100';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('massageProgress').style.display = 'none';
+            showToast('按摩已停止');
+        }
+
+        // Multimodal
+        function selectMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            document.getElementById('symptomInput').style.display = mode === 'symptom' ? 'block' : 'none';
+            document.getElementById('tongueInput').style.display = mode === 'tongue' ? 'block' : 'none';
+            document.getElementById('faceInput').style.display = mode === 'face' ? 'block' : 'none';
+        }
+
+        function uploadTongueImage() {
+            showToast('舌诊图片上传功能开发中...');
+        }
+
+        function uploadFaceImage() {
+            showToast('面诊图片上传功能开发中...');
+        }
+
+        function performMultimodalDiagnosis() {
+            const btn = document.getElementById('mmDiagnoseBtn');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const result = simulateDiagnosis(selectedSymptoms.length > 0 ? selectedSymptoms : ['乏力']);
+                
+                document.getElementById('mmResult').style.display = 'block';
+                document.getElementById('mmConstitution').textContent = result.constitution;
+                document.getElementById('mmConfidence').textContent = `综合置信度: ${(result.confidence * 100 + 5).toFixed(0)}%`;
+
+                let details = `<strong>主要体质：</strong>${result.constitution}<br>`;
+                details += `<strong>诊断模式：</strong>多模态综合诊断<br>`;
+                details += `<strong>症状分析：</strong>${selectedSymptoms.length > 0 ? selectedSymptoms.join('、') : '无明显症状'}<br>`;
+                details += `<strong>综合建议：</strong>${result.recommendations.massage}、${result.recommendations.dietary}`;
+                
+                document.getElementById('diagnosisDetails').innerHTML = details;
+                
+                btn.disabled = false;
+                showToast('综合诊断完成');
+            }, 2000);
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('中医诊断按摩系统 v3.0 已加载');
+        });
+    </script>
+</body>
+</html>
